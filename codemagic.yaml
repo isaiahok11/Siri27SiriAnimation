@@ -1,0 +1,24 @@
+workflows:
+  build-unsigned-ipa:
+    name: Build Unsigned IPA
+    max_build_duration: 15
+    instance_type: mac_mini_m2
+    scripts:
+      - name: Build unsigned app
+        script: |
+          xcodebuild \
+            -project Siri27SiriAnimation.xcodeproj \
+            -scheme Siri27SiriAnimation \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/Siri27SiriAnimation.app Payload/
+          zip -r Siri27SiriAnimation.ipa Payload
+    artifacts:
+      - Siri27SiriAnimation.ipa
